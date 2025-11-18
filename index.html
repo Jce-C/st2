@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Estadístico - Uniguajira</title>
+    <link rel="icon" type="image/png" href="assets/imag/ICO.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <svg class="decorative-svg top-right" viewBox="0 0 400 400">
+            <defs>
+                <pattern id="wavePattern" x="0" y="0" width="40" height="80" patternUnits="userSpaceOnUse">
+                    <path d="M 0 40 Q 10 20, 20 40 T 40 40" fill="none" stroke="#D9A7B0" stroke-width="3" opacity="0.6"/>
+                </pattern>
+            </defs>
+            <rect width="400" height="400" fill="url(#wavePattern)"/>
+            <circle cx="300" cy="100" r="80" fill="#E8D4A0" opacity="0.4"/>
+        </svg>
+
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1 class="header-title">ANÁLISIS <span class="estadistico">ESTADÍSTICO</span></h1>
+                    <p class="header-subtitle">Proyecto Final - Estadística I | Ingeniería de Sistemas</p>
+                </div>
+                <nav class="header-nav">
+                    <button class="nav-button active" onclick="showView('input')">Inicio</button>
+                    <button class="nav-button" onclick="showManualUsuario()">Manual de Usuario</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="view-input" class="view active">
+                <h2 class="section-title">INGRESO DE DATOS</h2>
+                
+                <div class="input-grid">
+                    <div class="input-panel">
+                        <div class="tab-buttons">
+                            <button class="tab-button active" id="btn-manual" onclick="toggleInput('manual')">
+                                Manual
+                            </button>
+                            <button class="tab-button" id="btn-file" onclick="toggleInput('file')">
+                                Archivo
+                            </button>
+                        </div>
+
+                        <div id="input-manual-container">
+                            <textarea 
+                                id="data-input" 
+                                class="data-input" 
+                                placeholder="10, 90, 22..."
+                            ></textarea>
+                        </div>
+
+                        <div id="input-file-container" class="hidden">
+                            <p style="text-align: center; margin-bottom: 1rem; color: var(--color-text-medium);">
+                                ¿Qué archivo desea subir?
+                            </p>
+                            <label class="upload-area" for="file-upload">
+                                <div class="upload-icon">
+                                    <i class="fa-solid fa-arrow-down"></i>
+                                </div>
+                                <p style="font-weight: 600; margin-bottom: 0.5rem;">
+                                    Sube un archivo CSV, TXT o XLSX
+                                </p>
+                                <input type="file" id="file-upload" class="hidden" accept=".csv,.txt,.xlsx,.xls,.json" onchange="procesarArchivoUnificado(this)">
+                            </label>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn-icon" onclick="limpiarDatos()" title="Borrar datos">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                            <button class="btn-icon" onclick="cargarDemo()" title="Datos arbitrarios">
+                                <i class="fa-solid fa-dice"></i>
+                            </button>
+                            <button class="btn-primary" onclick="ejecutarAnalisis()">
+                                Ejecutar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-card">
+                            <h3>INFORMACIÓN PROYECTO</h3>
+                            <p style="font-size: 0.85rem; margin-bottom: 1rem; opacity: 0.9;">
+                                <strong>Equipo:</strong> Maria José Cajal/ Jose Barreto
+                            </p>
+                            <p style="font-size: 0.8rem; margin-bottom: 1.5rem; opacity: 0.85;">
+                                Esta aplicación permite analizar conjuntos de datos mediante:
+                            </p>
+                            <ul class="info-list">
+                                <li>Ingreso manual o desde archivos</li>
+                                <li>Detección automática de tipo de datos</li>
+                                <li>Cálculo de estadísticas descriptivas</li>
+                                <li>Generación de tablas de frecuencia</li>
+                                <li>Visualizaciones interactivas</li>
+                                <li>Asistente de IA para interpretación</li>
+                            </ul>
+                            <p style="font-size: 0.75rem; margin-top: 1.5rem; opacity: 0.8;">
+                                Docente: William C. Gutierrez Mejía<br>
+                                Desarrollado con: Python, Streamlit, OpenAI
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-results" class="view">
+                <h2 class="section-title">RESULTADOS OBTENIDOS</h2>
+                
+                <div class="results-grid">
+                    <div class="stat-card" style="--card-color: var(--color-card-media);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Media</span>
+                            <div class="download-icon" onclick="descargarEstadistica('media')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-media">--</div>
+                    </div>
+
+                    <div class="stat-card" style="--card-color: var(--color-card-mediana);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Mediana</span>
+                            <div class="download-icon" onclick="descargarEstadistica('mediana')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-mediana">--</div>
+                    </div>
+
+                    <div class="stat-card" style="--card-color: var(--color-card-moda);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Moda</span>
+                            <div class="download-icon" onclick="descargarEstadistica('moda')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-moda">--</div>
+                    </div>
+
+                    <div class="stat-card" style="--card-color: var(--color-card-rango);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Rango</span>
+                            <div class="download-icon" onclick="descargarEstadistica('rango')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-rango">--</div>
+                    </div>
+
+                    <div class="stat-card" style="--card-color: var(--color-card-varianza);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Varianza</span>
+                            <div class="download-icon" onclick="descargarEstadistica('varianza')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-varianza">--</div>
+                    </div>
+
+                    <div class="stat-card" style="--card-color: var(--color-card-desviacion);">
+                        <div class="stat-card-header">
+                            <span class="stat-label">Desviación</span>
+                            <div class="download-icon" onclick="descargarEstadistica('desviacion')" title="Descargar">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="val-desviacion">--</div>
+                    </div>
+                </div>
+
+                <div class="conclusions-box">
+                    <h3>Conclusiones</h3>
+                    <p class="conclusions-text" id="analisis-texto">
+                        Los resultados obtenidos...
+                    </p>
+                </div>
+
+                <div class="data-type-badge" id="badge-tipo-dato">
+                    Cuantitativa discreta
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn-primary" onclick="showView('visualizations')" style="padding: 1rem 3rem;">
+                        Ver Representaciones <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="view-visualizations" class="view">
+                <h2 class="section-title">REPRESENTACIONES</h2>
+                
+                <div class="visualizations-grid">
+                    <div class="chart-container" style="--chart-bg: #E8B4BC;">
+                        <h3 class="chart-title">TABLA DE FRECUENCIA</h3>
+                        <div style="overflow-x: auto; max-height: 300px; overflow-y: auto;">
+                            <table id="frequency-table">
+                                <thead>
+                                    <tr>
+                                        <th>Dato</th>
+                                        <th>fi</th>
+                                        <th>Fi</th>
+                                        <th>hi</th>
+                                        <th>%</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="frequency-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="--chart-bg: #F5E6D3;">
+                        <h3 class="chart-title">HISTOGRAMA: DISTRIBUCIÓN</h3>
+                        <canvas id="mainChart" class="chart-canvas"></canvas>
+                    </div>
+
+                    <div class="chart-container" style="--chart-bg: #B6D7A8;">
+                        <h3 class="chart-title">DIAGRAMA DE CAJA Y BIGOTES</h3>
+                        <canvas id="boxplot" class="chart-canvas"></canvas>
+                    </div>
+
+                    <div class="chart-container" style="--chart-bg: #F5E6D3;">
+                        <h3 class="chart-title">GRÁFICO CIRCULAR</h3>
+                        <canvas id="pieChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn-primary" onclick="showView('results')" style="padding: 1rem 2rem; background: var(--color-button-secondary);">
+                        <i class="fa-solid fa-arrow-left"></i> Volver a Resultados
+                    </button>
+                    <button class="btn-primary" onclick="exportarPDF()" style="padding: 1rem 2rem;">
+                        <i class="fa-solid fa-file-pdf"></i> Exportar Informe
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@sgratzl/chartjs-chart-boxplot@4.4.0/build/index.umd.min.js"></script>
+    
+    <script src="js/statistics.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
